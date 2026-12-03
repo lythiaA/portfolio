@@ -12,53 +12,65 @@
   <header class="top-utility-bar">
     <div class="utility-left">
       <span id="student-greeting" class="greeting-text">Welcome, Learner</span>
-      <span id="demo-badge" class="demo-tag hidden">Portfolio Demo</span>
+      <span id="demo-badge" class="demo-tag">Portfolio Demo</span>
     </div>
     <div class="utility-right">
-      <span id="phase-status-pill" class="status-pill">Phase 0: Access Verification</span>
+      <span id="phase-status-pill" class="status-pill">Phase 0: Access Gate</span>
       <button id="toggle-roadmap-btn" class="btn-outline-sm hidden" type="button">
-        View Decision Roadmap
+        Decision Roadmap
+      </button>
+      <button id="toggle-rationale-btn" class="btn-outline-sm" type="button">
+        Design Rationale
+      </button>
+      <button id="toggle-a11y-btn" class="btn-outline-sm" type="button" aria-label="Open Accessibility Options">
+        Accessibility
       </button>
     </div>
   </header>
 
-  <!-- COHORT HEADER & STAGE TRACKER -->
+  <!-- COHORT HEADER & CLICKABLE STAGE TRACKER -->
   <section class="cohort-header">
     <p class="course-tag">D426 DATA MANAGEMENT FOUNDATIONS &bull; INTERACTIVE WALKTHROUGH</p>
     <h1 id="main-cohort-title" class="cohort-title">Understanding &amp; Answering Joins Questions</h1>
 
     <nav class="stage-tracker" aria-label="Activity Progress">
-      <div class="stage-step active" data-stage="gate">
+      <button type="button" class="stage-step active" data-stage="gate">
         <span class="stage-num">00</span>
         <span class="stage-label">Access Gate</span>
-      </div>
+      </button>
       <div class="stage-connector"></div>
-      <div class="stage-step" data-stage="definitions">
+      <button type="button" class="stage-step" data-stage="definitions">
         <span class="stage-num">01</span>
-        <span class="stage-label">Definitions Check</span>
-      </div>
+        <span class="stage-label">Definitions</span>
+      </button>
       <div class="stage-connector"></div>
-      <div class="stage-step" data-stage="guided">
+      <button type="button" class="stage-step" data-stage="roadmap-intro">
         <span class="stage-num">02</span>
-        <span class="stage-label">Guided (3)</span>
-      </div>
+        <span class="stage-label">Roadmap</span>
+      </button>
       <div class="stage-connector"></div>
-      <div class="stage-step" data-stage="practice">
+      <button type="button" class="stage-step" data-stage="guided">
         <span class="stage-num">03</span>
-        <span class="stage-label">Practice (7)</span>
-      </div>
+        <span class="stage-label">Guided (3)</span>
+      </button>
       <div class="stage-connector"></div>
-      <div class="stage-step" data-stage="mastery">
+      <button type="button" class="stage-step" data-stage="practice">
         <span class="stage-num">04</span>
+        <span class="stage-label">Practice (7)</span>
+      </button>
+      <div class="stage-connector"></div>
+      <button type="button" class="stage-step" data-stage="mastery">
+        <span class="stage-num">05</span>
         <span class="stage-label">Mastery (5)</span>
-      </div>
+      </button>
     </nav>
+    <p class="demo-nav-note">Demo Navigation: Click any stage above to jump directly to that section.</p>
   </section>
 
   <!-- MAIN IMMERSIVE WORKSPACE -->
   <main class="workspace-container">
     
-    <!-- STAGE 0: ACCESS GATE VIEW -->
+    <!-- STAGE 00: ACCESS GATE VIEW -->
     <section id="view-gate" class="panel-card">
       <div class="panel-header-strip">
         <h2>Before We Begin: Prerequisite Verification</h2>
@@ -79,7 +91,7 @@
           <div class="access-options-grid">
             <button type="button" class="access-choice-btn active" data-mode="video">
               <strong>I completed the Joins Mini-Cohort</strong>
-              <span>I have the green code from the end of the Panopto video.</span>
+              <span>I have the green code from the end of the recorded video.</span>
             </button>
             <button type="button" class="access-choice-btn" data-mode="instructor">
               <strong>Instructor Referral</strong>
@@ -101,12 +113,12 @@
           <button type="button" id="btn-no-code" class="btn-secondary">
             I do not have a code
           </button>
-          <span id="demo-gate-hint" class="demo-hint hidden"></span>
+          <span class="demo-hint">Demo Code: ALIASES</span>
         </div>
       </div>
     </section>
 
-    <!-- STAGE 1: DEFINITIONS & VISUAL CAPSTONE VIEW -->
+    <!-- STAGE 01: DEFINITIONS & VISUAL CAPSTONE VIEW -->
     <section id="view-definitions" class="panel-card hidden">
       <div class="panel-header-strip">
         <h2 id="def-header-title">Stage 01: Foundational Join Definitions</h2>
@@ -123,12 +135,71 @@
       </div>
     </section>
 
-    <!-- STAGES 2, 3, 4: PERSISTENT VERTICAL WALKTHROUGH WORKSPACE -->
+    <!-- STAGE 02: DECISION ROADMAP INTRO VIEW -->
+    <section id="view-roadmap-intro" class="panel-card hidden">
+      <div class="panel-header-strip">
+        <h2>Stage 02: Your MySQL Join Decision Roadmap</h2>
+        <span class="badge-olive">Reference Tool</span>
+      </div>
+      <div class="panel-body">
+        <p class="lead-text">
+          Before we dissect any SQL syntax questions, review the 3-step Decision Roadmap below. In the next section, we will use these exact three questions together to eliminate wrong answers before choosing a SQL statement.
+        </p>
+
+        <table class="roadmap-table">
+          <thead>
+            <tr>
+              <th>Ask Yourself...</th>
+              <th>Your Decision</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1.</strong> Do I need to see <em>matching records only</em>, or do I need to see <em>ALL records</em> from a specific table?</td>
+              <td>
+                <ul>
+                  <li><strong>Matching only</strong> &rarr; <code>INNER JOIN</code></li>
+                  <li><strong>All from a specific table</strong> &rarr; Move to Step 2</li>
+                </ul>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>2.</strong> Which table do I want to see <strong>ALL</strong> of, regardless of a match in the other?</td>
+              <td>Identify your <strong>target table</strong> in the relationship.</td>
+            </tr>
+            <tr>
+              <td><strong>3.</strong> Is that target table written on the <strong>left</strong> or the <strong>right</strong> side of your <code>JOIN</code> clause?</td>
+              <td>
+                <ul>
+                  <li><strong>Left side</strong> &rarr; <code>LEFT JOIN</code></li>
+                  <li><strong>Right side</strong> &rarr; <code>RIGHT JOIN</code></li>
+                </ul>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="drawer-tip-box" style="margin-bottom: 1.5rem;">
+          <strong>Key Reminder:</strong> Always read the question stem before looking at the SQL options. Column order in the <code>SELECT</code> clause controls display order, not which table is the Left or Right table.
+        </div>
+
+        <div style="display: flex; justify-content: flex-end;">
+          <button type="button" id="btn-start-guided-from-intro" class="btn-primary">
+            I Understand the Roadmap: Start Guided Walkthrough &rarr;
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGES 03, 04, 05: PERSISTENT VERTICAL WALKTHROUGH WORKSPACE -->
     <section id="view-walkthrough" class="hidden">
       <div class="walkthrough-meta-bar">
-        <div>
-          <span id="wt-phase-label" class="phase-kicker">STAGE 02 &bull; GUIDED WALKTHROUGH</span>
+        <div class="wt-meta-left">
+          <span id="wt-phase-label" class="phase-kicker">STAGE 03 &bull; GUIDED WALKTHROUGH</span>
           <h3 id="wt-counter-label" class="wt-counter">Question 1 of 3</h3>
+          <div class="inner-progress-track" aria-label="Section Progress">
+            <div id="wt-inner-progress-fill" class="inner-progress-fill" style="width: 0%;"></div>
+          </div>
         </div>
         <div class="wt-actions">
           <button type="button" id="btn-trigger-hint" class="btn-custard hidden">
@@ -149,7 +220,7 @@
       </div>
     </section>
 
-    <!-- STAGE 5: COMPLETION & OPTIONAL SURVEY / MS FORM -->
+    <!-- COMPLETION & OPTIONAL PORTFOLIO SURVEY -->
     <section id="view-completion" class="panel-card hidden">
       <div class="panel-header-strip">
         <h2>Walkthrough Complete</h2>
@@ -160,14 +231,14 @@
 
   </main>
 
-  <!-- SLIDE-OVER DECISION ROADMAP DRAWER -->
+  <!-- SLIDE-OVER 1: DECISION ROADMAP DRAWER -->
   <aside id="roadmap-drawer" class="drawer-panel hidden" aria-label="Join Decision Roadmap">
     <div class="drawer-header">
       <div>
         <span class="drawer-kicker">REFERENCE TOOL</span>
         <h3>MySQL Join Decision Roadmap</h3>
       </div>
-      <button type="button" id="btn-close-roadmap" class="btn-icon-close" aria-label="Close Roadmap">&times;</button>
+      <button type="button" class="btn-icon-close" data-close-drawer="roadmap-drawer" aria-label="Close Roadmap">&times;</button>
     </div>
     <div class="drawer-body">
       <p class="drawer-intro">When you get stuck on a join question, walk yourself through these three questions in order:</p>
@@ -206,6 +277,93 @@
       <div class="drawer-tip-box">
         <strong>Remember:</strong> Column order in the <code>SELECT</code> clause controls how columns display left-to-right, <em>not</em> which table is the Left or Right table. Always check the <code>FROM TableA JOIN TableB</code> clause!
       </div>
+    </div>
+  </aside>
+
+  <!-- SLIDE-OVER 2: DESIGN RATIONALE DRAWER (OPTION A) -->
+  <aside id="rationale-drawer" class="drawer-panel hidden" aria-label="Instructional Design Rationale">
+    <div class="drawer-header">
+      <div>
+        <span class="drawer-kicker">PORTFOLIO DOCUMENTATION</span>
+        <h3>Instructional Design Rationale</h3>
+      </div>
+      <button type="button" class="btn-icon-close" data-close-drawer="rationale-drawer" aria-label="Close Design Rationale">&times;</button>
+    </div>
+    <div class="drawer-body">
+      <p class="drawer-intro">This interactive lab applies five core learning science and instructional design principles:</p>
+
+      <div class="rationale-card">
+        <h4>1. Retrieval Practice</h4>
+        <p>Stage 01 requires blind recall of 8 foundational definitions without showing answer keys, paired with a 2-question refresher loop if the Visual Table Capstone is missed.</p>
+      </div>
+
+      <div class="rationale-card">
+        <h4>2. Cognitive Load Management</h4>
+        <p>SQL answer choices stay hidden until learners confirm they read the prompt. Visual mini-tables ground abstract relationships, eliminated options are crossed out, and steps stack vertically so learners do not hold prior logic in working memory.</p>
+      </div>
+
+      <div class="rationale-card">
+        <h4>3. Scaffolding (Gradual Release)</h4>
+        <p>Follows an "I Do / We Do / You Do" fade: Stage 03 provides full step-by-step dissection with visual tables, Stage 04 fades to optional Roadmap and on-demand guided hints, and Stage 05 removes hints for independent mastery.</p>
+      </div>
+
+      <div class="rationale-card">
+        <h4>4. Socratic Approach</h4>
+        <p>Wrong answers trigger targeted diagnostic questions (such as testing the definition of RIGHT JOIN or asking what INNER JOIN excludes) so learners identify their own misconception instead of passively reading an answer key.</p>
+      </div>
+
+      <div class="rationale-card">
+        <h4>5. Assessment Design</h4>
+        <p>Combines prerequisite gating, mastery-based strikeout thresholds (8 correct before 4 misses), table-position distractor traps (LEFT vs. RIGHT), and a 3/5 independent mastery gate.</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- SLIDE-OVER 3: ACCESSIBILITY PANE -->
+  <aside id="a11y-drawer" class="drawer-panel hidden" aria-label="Accessibility Controls">
+    <div class="drawer-header">
+      <div>
+        <span class="drawer-kicker">INCLUSIVE DESIGN</span>
+        <h3>Accessibility Settings</h3>
+      </div>
+      <button type="button" class="btn-icon-close" data-close-drawer="a11y-drawer" aria-label="Close Accessibility Settings">&times;</button>
+    </div>
+    <div class="drawer-body">
+      <p class="drawer-intro">Customize the display to match your reading and visual preferences:</p>
+
+      <div class="a11y-group">
+        <label class="a11y-label">Text Size</label>
+        <div class="a11y-btn-row">
+          <button type="button" class="btn-outline-sm a11y-size-btn active" data-size="normal">Standard</button>
+          <button type="button" class="btn-outline-sm a11y-size-btn" data-size="large">Large</button>
+          <button type="button" class="btn-outline-sm a11y-size-btn" data-size="xlarge">Extra Large</button>
+        </div>
+      </div>
+
+      <div class="a11y-group">
+        <label class="a11y-toggle-row">
+          <input type="checkbox" id="a11y-high-contrast" />
+          <span><strong>High Contrast Mode</strong><br/><small>Maximum contrast borders and text for visual clarity.</small></span>
+        </label>
+      </div>
+
+      <div class="a11y-group">
+        <label class="a11y-toggle-row">
+          <input type="checkbox" id="a11y-wide-spacing" />
+          <span><strong>Increased Reading Spacing</strong><br/><small>Expands line height and letter spacing.</small></span>
+        </label>
+      </div>
+
+      <div class="a11y-group">
+        <label class="a11y-toggle-row">
+          <input type="checkbox" id="a11y-reduced-motion" />
+          <span><strong>Reduced Motion</strong><br/><small>Disables smooth scrolling and UI transitions.</small></span>
+        </label>
+      </div>
+
+      <button type="button" id="btn-reset-a11y" class="btn-secondary" style="width:100%; margin-top:1rem;">
+        Reset Accessibility Defaults
+      </button>
     </div>
   </aside>
 

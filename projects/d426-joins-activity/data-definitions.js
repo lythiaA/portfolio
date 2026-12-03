@@ -185,5 +185,5 @@ const CAPSTONE_QUESTION = {
   ],
   joinOptions: ["INNER JOIN", "LEFT JOIN", "RIGHT JOIN", "CROSS JOIN"],
   expectedJoin: "LEFT JOIN",
-  expectedColumns: ["customers.customerid", "orders.customerid"] // Order-agnostic validation in app.js
+  expectedColumns: ["customers.customerid", "orders.customerid"]
 };

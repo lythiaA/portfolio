@@ -1,15 +1,33 @@
 // data-walkthrough.js
-// Stages 02 (Guided), 03 (Practice), and 04 (Mastery)
+// Stages 03 (Guided with Visual Tables), 04 (Practice with Socratic Feedback), and 05 (Mastery)
 
 const WALKTHROUGH_DATA = {
   // =========================================================================
-  // STAGE 02: 3 GUIDED WALKTHROUGHS (Step-by-Step Interactive Dissection)
+  // STAGE 03: 3 GUIDED WALKTHROUGHS (With Visual Reference Tables)
   // =========================================================================
   guided: [
     {
       id: "g-1",
       type: "inner",
       stem: "Which SQL statement performs a join between Employee and Department to return only employees who are assigned to a valid department?",
+      tables: [
+        {
+          name: "Employee",
+          columns: ["EmpID (PK)", "EmpName", "DeptID (FK)"],
+          rows: [
+            ["1", "Maya", "10"],
+            ["2", "Devon", "NULL"]
+          ]
+        },
+        {
+          name: "Department",
+          columns: ["DeptID (PK)", "DeptName"],
+          rows: [
+            ["10", "Analytics"],
+            ["20", "Operations"]
+          ]
+        }
+      ],
       options: [
         "SELECT * FROM Employee FULL JOIN Department ON Employee.DeptID = Department.DeptID;",
         "SELECT * FROM Employee INNER JOIN Department ON Employee.DeptID = Department.DeptID;",
@@ -18,14 +36,33 @@ const WALKTHROUGH_DATA = {
       ],
       correctIndex: 1,
       eliminatedIndices: [0, 2, 3],
-      matchNudge: "Wait—if we return ALL records from Employee, wouldn't that also include employees who do NOT have a valid department (NULL)? Re-read the question: does it ask for everyone, or ONLY employees assigned to a valid department?",
-      matchConfirm: "Spot on! Because we only want records that match in both tables, our Decision Roadmap tells us right away that we need an INNER JOIN.",
+      matchNudge: "Look at Devon in the Employee table (DeptID is NULL). If we return ALL records from Employee, Devon would be included even though he has no valid department. Does the question ask for all employees, or ONLY employees assigned to a valid department?",
+      matchConfirm: "Spot on! We only want records that match in both tables (like Maya in Analytics).",
+      joinTypeConfirm: "Correct! Matching records only always maps to an INNER JOIN.",
       finalExplanation: "Option B uses INNER JOIN to return only rows where Employee.DeptID matches a valid Department.DeptID."
     },
     {
       id: "g-2",
       type: "outer",
       stem: "Which SQL statement performs a join between Orders and Customers to include all customers regardless of whether they have placed orders?",
+      tables: [
+        {
+          name: "Customers",
+          columns: ["CustomerID (PK)", "CustomerName"],
+          rows: [
+            ["101", "Alice"],
+            ["102", "Marcus"]
+          ]
+        },
+        {
+          name: "Orders",
+          columns: ["OrderID (PK)", "CustomerID (FK)"],
+          rows: [
+            ["5001", "101"],
+            ["5002", "NULL"]
+          ]
+        }
+      ],
       options: [
         "SELECT * FROM Orders FULL JOIN Customers ON Orders.CustomerID = Customers.CustomerID;",
         "SELECT * FROM Orders INNER JOIN Customers ON Orders.CustomerID = Customers.CustomerID;",
@@ -38,12 +75,13 @@ const WALKTHROUGH_DATA = {
       tableChoices: ["Customers", "Orders"],
       targetTable: "Customers",
       otherTable: "Orders",
-      targetPosition: "left", // Position of targetTable in the candidate options
-      matchNudge: "Think about this: if we only return matching records in both tables, would we see customers who have NEVER placed an order? Look closely at the phrase 'regardless of whether they have placed orders.'",
+      targetPosition: "left",
+      matchNudge: "Look at Marcus in the Customers table. He has no matching row in Orders. If we only return matching records, Marcus would disappear! Look closely at the phrase 'regardless of whether they have placed orders.'",
       matchConfirm: "Correct! 'Regardless of whether they have placed orders' tells us we need unmatched rows from one specific table.",
       targetNudge: "Look back at the question wording: does it say 'include all orders' or 'include all customers'?",
-      targetConfirm: "Exactly! Since we want ALL Customers, this question is asking for either a LEFT JOIN or a RIGHT JOIN depending on where the Customers table is positioned. Let's look at the options and cross out the ones that can't work.",
-      positionPrompt: "Look at the position of Customers in both Option C (FROM Customers LEFT JOIN Orders) and Option D (FROM Customers RIGHT JOIN Orders). Which side of the JOIN keyword is Customers written on?",
+      targetConfirm: "Exactly! Since we want ALL Customers, this question requires either a LEFT JOIN or a RIGHT JOIN depending on where the Customers table is positioned.",
+      positionPrompt: "Look at the two remaining options below (Option C and Option D). Which side of the JOIN keyword is the Customers table written on in both options?",
+      positionConfirm: "Right! Customers is written on the LEFT side of JOIN in both Option C and Option D.",
       wrongJoinRemediation: {
         wrongJoinName: "RIGHT JOIN",
         rightTableInWrongOption: "Orders",
@@ -54,7 +92,7 @@ const WALKTHROUGH_DATA = {
           "Only matching rows from both tables."
         ],
         correctDefinitionIndex: 1,
-        followUpText: "Right! In Option D (FROM Customers RIGHT JOIN Orders), Orders is on the right side. Picking RIGHT JOIN would return all Orders—not all Customers. Since Customers is on the left side, we need LEFT JOIN."
+        followUpText: "Right! In Option D (FROM Customers RIGHT JOIN Orders), Orders is on the right side. Picking RIGHT JOIN would return all Orders instead of all Customers. Since Customers is on the left side, we need LEFT JOIN."
       },
       finalExplanation: "Option C (Customers LEFT JOIN Orders) keeps all rows from the left table (Customers) and attaches matching Orders."
     },
@@ -62,6 +100,17 @@ const WALKTHROUGH_DATA = {
       id: "g-3",
       type: "outer_self",
       stem: "Which SQL statement performs an outer self-join on the Employee table to list all employees and their managers, even if an employee does not have a manager?",
+      tables: [
+        {
+          name: "Employee",
+          columns: ["ID (PK)", "EmpName", "ManagerID (FK)"],
+          rows: [
+            ["1", "Elena (CEO)", "NULL"],
+            ["2", "Jordan", "1"],
+            ["3", "Sam", "1"]
+          ]
+        }
+      ],
       options: [
         "SELECT * FROM Employee E INNER JOIN Employee M ON E.ManagerID = M.ID;",
         "SELECT * FROM Employee E RIGHT JOIN Department D ON E.DeptID = D.ID;",
@@ -71,14 +120,13 @@ const WALKTHROUGH_DATA = {
       correctIndex: 2,
       eliminatedIndices: [0, 3],
       candidateIndices: [1, 2],
-      wrongOptionNudge: "Look closely at the tables on the left and right of JOIN in Option B: FROM Employee E RIGHT JOIN Department D. Are Employee and Department the same table? Remember, a self-join must have the exact same table on both sides!",
+      wrongOptionNudge: "Look closely at the tables on the left and right of JOIN in Option B: FROM Employee E RIGHT JOIN Department D. Are Employee and Department the same table? A self-join must have the exact same table on both sides!",
       finalExplanation: "Option C uses LEFT JOIN (a valid MySQL outer join) AND joins the Employee table to itself using aliases E and M."
     }
   ],
 
   // =========================================================================
-  // STAGE 03: 7 SCAFFOLDED PRACTICE QUESTIONS ("We Do")
-  // Includes hintProfile so clicking "Walk Me Through This" turns it guided
+  // STAGE 04: 7 SCAFFOLDED PRACTICE QUESTIONS (With Socratic Wrong-Answer Nudges)
   // =========================================================================
   practice: [
     {
@@ -100,8 +148,14 @@ const WALKTHROUGH_DATA = {
       otherTable: "Course",
       targetPosition: "right",
       matchNudge: "If we only return matching records, departments with zero courses would disappear. Re-read: 'include all departments regardless of whether they offer any courses.'",
-      targetNudge: "Which table does the prompt say to include ALL of—Course or Department?",
+      targetNudge: "Which table does the prompt say to include ALL of: Course or Department?",
       positionPrompt: "In Options C and D (FROM Course ... Department), which side of the JOIN keyword is Department written on?",
+      positionConfirm: "Correct! Department is written on the RIGHT side of JOIN.",
+      socraticWrongHints: {
+        0: "Does MySQL directly support the FULL JOIN keyword? Check your definitions and try another option.",
+        1: "You selected INNER JOIN, which returns only matching rows. Would that include departments that do not offer any courses?",
+        2: "You selected LEFT JOIN. In 'FROM Course LEFT JOIN Department', which table is on the left? Picking LEFT JOIN keeps all Courses, not all Departments!"
+      },
       explanation: "We need ALL rows from Department. Because Department is written on the RIGHT side of the JOIN clause (FROM Course RIGHT JOIN Department), Option D is correct."
     },
     {
@@ -122,9 +176,15 @@ const WALKTHROUGH_DATA = {
       targetTable: "Student",
       otherTable: "Club",
       targetPosition: "left",
-      matchNudge: "The phrase 'even if they are not registered in any club' means we must keep unmatched students—not just matching records.",
+      matchNudge: "The phrase 'even if they are not registered in any club' means we must keep unmatched students, not just matching records.",
       targetNudge: "Look at the prompt: we want ALL students, not all clubs.",
-      positionPrompt: "In Option A, Student is on the left of LEFT JOIN. In Option D, Club is on the left of LEFT JOIN. Which side keeps all Student rows?",
+      positionPrompt: "In Option A (Student LEFT JOIN Club), which side of the JOIN keyword is Student written on?",
+      positionConfirm: "Right! Student is on the LEFT side in Option A.",
+      socraticWrongHints: {
+        1: "You picked RIGHT JOIN in 'FROM Student RIGHT JOIN Club'. Which table is on the right side there? That query would return all Clubs, not all Students.",
+        2: "You picked INNER JOIN, which only returns matching rows. Would students who are not registered in any club appear in an INNER JOIN?",
+        3: "Look closely at the table order in Option D: 'FROM Club LEFT JOIN Student'. Because Club is on the left, LEFT JOIN returns all Clubs instead of all Students!"
+      },
       explanation: "Option A (Student LEFT JOIN Club) keeps all rows from the left table (Student). Option D would keep all Clubs instead."
     },
     {
@@ -141,6 +201,11 @@ const WALKTHROUGH_DATA = {
       correctIndex: 2,
       eliminatedIndices: [0, 1, 3],
       matchNudge: "Notice the word 'ONLY patients who have a scheduled appointment.' We do not want unmatched rows here.",
+      socraticWrongHints: {
+        0: "You picked LEFT JOIN. That would return ALL patients, including patients with no appointment. Does the question ask for all patients or ONLY patients with an appointment?",
+        1: "You picked RIGHT JOIN. That would include unmatched appointments. Re-read the stem: we only want matching records in both tables.",
+        3: "FULL JOIN is not supported in MySQL and returns unmatched rows from both tables. Which join returns matching rows only?"
+      },
       explanation: "Because we only want matching records between Patient and Appointment, Option C (INNER JOIN) is the exact match."
     },
     {
@@ -163,8 +228,14 @@ const WALKTHROUGH_DATA = {
       targetPosition: "right",
       matchNudge: "'Including authors who have not yet published a book' tells us we need unmatched rows from Author.",
       targetNudge: "We want to see ALL rows from Author, even without a matching Book.",
-      positionPrompt: "Watch out for the table flip! Look at where Author sits in Option B (right of LEFT JOIN), Option C (left of RIGHT JOIN), and Option D (right of RIGHT JOIN).",
-      explanation: "Option D (Book RIGHT JOIN Author) places Author on the right side and uses RIGHT JOIN to keep all authors. Option B and C both keep all Books instead!"
+      positionPrompt: "In Option D (FROM Book RIGHT JOIN Author), which side of the JOIN keyword is Author written on?",
+      positionConfirm: "Correct! Author is on the RIGHT side in Option D.",
+      socraticWrongHints: {
+        0: "INNER JOIN only returns authors who HAVE published a book. What about authors who have not yet published one?",
+        1: "Look at the left table in Option B: 'FROM Book LEFT JOIN Author'. That returns all Books, not all Authors!",
+        2: "Look at the right table in Option C: 'FROM Author RIGHT JOIN Book'. Because Book is on the right, RIGHT JOIN returns all Books instead of all Authors!"
+      },
+      explanation: "Option D (Book RIGHT JOIN Author) places Author on the right side and uses RIGHT JOIN to keep all authors. Options B and C both keep all Books instead."
     },
     {
       id: "p-5",
@@ -185,8 +256,14 @@ const WALKTHROUGH_DATA = {
       otherTable: "Project",
       targetPosition: "left",
       matchNudge: "'Regardless of whether they are currently assigned' means we need unmatched employees, not just matches.",
-      targetNudge: "The prompt asks to list ALL employees—even though Project is mentioned first in the sentence.",
-      positionPrompt: "Check where Employee is placed in Options A, B, and C. Which option matches Employee's position with its join direction?",
+      targetNudge: "The prompt asks to list ALL employees, even though Project is mentioned first in the sentence.",
+      positionPrompt: "In Option B (FROM Employee LEFT JOIN Project), which side of the JOIN keyword is Employee written on?",
+      positionConfirm: "Correct! Employee is on the LEFT side in Option B.",
+      socraticWrongHints: {
+        0: "Look at the left table in Option A: 'FROM Project LEFT JOIN Employee'. That keeps all Projects, not all Employees.",
+        2: "Look at the right table in Option C: 'FROM Employee RIGHT JOIN Project'. That keeps all Projects instead of all Employees.",
+        3: "INNER JOIN only returns employees who ARE assigned to a project. Would unassigned employees show up?"
+      },
       explanation: "Option B (Employee LEFT JOIN Project) puts Employee on the left side and uses LEFT JOIN to preserve all employees."
     },
     {
@@ -203,6 +280,11 @@ const WALKTHROUGH_DATA = {
       correctIndex: 3,
       eliminatedIndices: [0, 1, 2],
       matchNudge: "The keyword 'ONLY products that have an assigned supplier' means both sides must match.",
+      socraticWrongHints: {
+        0: "FULL JOIN is not supported in MySQL and includes unmatched rows. Which join returns matching rows only?",
+        1: "LEFT JOIN would include products that do NOT have a supplier. Look at the word 'only' in the question.",
+        2: "RIGHT JOIN would include suppliers that have no products. Which join returns matching records only?"
+      },
       explanation: "Option D uses INNER JOIN to return only products that match a valid supplier."
     },
     {
@@ -219,14 +301,18 @@ const WALKTHROUGH_DATA = {
       correctIndex: 2,
       eliminatedIndices: [0, 3],
       candidateIndices: [1, 2],
-      wrongOptionNudge: "Option B is an outer join (LEFT JOIN), but it joins Category to Product—two different tables! A self-join must join Category to itself.",
+      wrongOptionNudge: "Option B is an outer join (LEFT JOIN), but it joins Category to Product (two different tables). A self-join must join Category to itself.",
+      socraticWrongHints: {
+        0: "Option A is a self-join, but is INNER JOIN an outer join? Look at the prompt: it asks for an OUTER self-join.",
+        1: "Option B uses LEFT JOIN (an outer join), but look at the two tables: Category and Product. Is that a self-join?",
+        3: "CROSS JOIN creates a Cartesian product and is not an outer join. Which MySQL keywords are outer joins?"
+      },
       explanation: "Option C uses RIGHT JOIN (a valid MySQL outer join) and joins Category to itself using aliases C1 and C2."
     }
   ],
 
   // =========================================================================
-  // STAGE 04: 5 SOLO MASTERY QUESTIONS ("You Do" — Need at least 3/5 to pass)
-  // Roadmap available on Q1-Q4; hidden on Q5 (Outer Self-Join)
+  // STAGE 05: 5 SOLO MASTERY QUESTIONS (Need at least 3/5 to pass)
   // =========================================================================
   mastery: [
     {
@@ -253,7 +339,7 @@ const WALKTHROUGH_DATA = {
         "SELECT * FROM Invoice FULL JOIN Payment ON Invoice.InvoiceID = Payment.InvoiceID;"
       ],
       correctIndex: 0,
-      explanation: "Returning ONLY invoices with a recorded payment requires matching records from both tables—an INNER JOIN (Option A)."
+      explanation: "Returning ONLY invoices with a recorded payment requires matching records from both tables, which is an INNER JOIN (Option A)."
     },
     {
       id: "m-3",
@@ -292,7 +378,7 @@ const WALKTHROUGH_DATA = {
         "SELECT * FROM Course C1 FULL JOIN Course C2 ON C1.PrereqID = C2.CourseID;"
       ],
       correctIndex: 2,
-      explanation: "Option C uses LEFT JOIN (a MySQL-supported outer join) and joins Course to itself using aliases C1 and C2. (FULL JOIN in Option D is not supported in MySQL.)"
+      explanation: "Option C uses LEFT JOIN (a MySQL-supported outer join) and joins Course to itself using aliases C1 and C2. FULL JOIN in Option D is not supported in MySQL."
     }
   ]
 };
