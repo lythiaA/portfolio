@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>D426 | Understanding & Answering Joins Questions</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- TOP UTILITY BAR -->
+  <header class="top-utility-bar">
+    <div class="utility-left">
+      <span id="student-greeting" class="greeting-text">Welcome, Learner</span>
+      <span id="demo-badge" class="demo-tag hidden">Portfolio Demo</span>
+    </div>
+    <div class="utility-right">
+      <span id="phase-status-pill" class="status-pill">Phase 0: Access Verification</span>
+      <button id="toggle-roadmap-btn" class="btn-outline-sm hidden" type="button">
+        View Decision Roadmap
+      </button>
+    </div>
+  </header>
+
+  <!-- COHORT HEADER & STAGE TRACKER -->
+  <section class="cohort-header">
+    <p class="course-tag">D426 DATA MANAGEMENT FOUNDATIONS &bull; INTERACTIVE WALKTHROUGH</p>
+    <h1 id="main-cohort-title" class="cohort-title">Understanding &amp; Answering Joins Questions</h1>
+
+    <nav class="stage-tracker" aria-label="Activity Progress">
+      <div class="stage-step active" data-stage="gate">
+        <span class="stage-num">00</span>
+        <span class="stage-label">Access Gate</span>
+      </div>
+      <div class="stage-connector"></div>
+      <div class="stage-step" data-stage="definitions">
+        <span class="stage-num">01</span>
+        <span class="stage-label">Definitions Check</span>
+      </div>
+      <div class="stage-connector"></div>
+      <div class="stage-step" data-stage="guided">
+        <span class="stage-num">02</span>
+        <span class="stage-label">Guided (3)</span>
+      </div>
+      <div class="stage-connector"></div>
+      <div class="stage-step" data-stage="practice">
+        <span class="stage-num">03</span>
+        <span class="stage-label">Practice (7)</span>
+      </div>
+      <div class="stage-connector"></div>
+      <div class="stage-step" data-stage="mastery">
+        <span class="stage-num">04</span>
+        <span class="stage-label">Mastery (5)</span>
+      </div>
+    </nav>
+  </section>
+
+  <!-- MAIN IMMERSIVE WORKSPACE -->
+  <main class="workspace-container">
+    
+    <!-- STAGE 0: ACCESS GATE VIEW -->
+    <section id="view-gate" class="panel-card">
+      <div class="panel-header-strip">
+        <h2>Before We Begin: Prerequisite Verification</h2>
+        <span class="badge-olive">Required Step</span>
+      </div>
+      <div class="panel-body">
+        <p class="lead-text">
+          This walkthrough teaches you how to read MySQL Join multiple-choice questions and systematically eliminate wrong answers using core join definitions.
+        </p>
+
+        <div class="form-group">
+          <label for="input-student-name">Your First Name</label>
+          <input type="text" id="input-student-name" placeholder="Enter your first name..." autocomplete="given-name" />
+        </div>
+
+        <div class="form-group">
+          <label>How are you accessing this walkthrough today?</label>
+          <div class="access-options-grid">
+            <button type="button" class="access-choice-btn active" data-mode="video">
+              <strong>I completed the Joins Mini-Cohort</strong>
+              <span>I have the green code from the end of the Panopto video.</span>
+            </button>
+            <button type="button" class="access-choice-btn" data-mode="instructor">
+              <strong>Instructor Referral</strong>
+              <span>My Course Instructor shared this link and an access code with me.</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="code-entry-box" class="form-group">
+          <label id="code-input-label" for="input-access-code">Enter the green code shown at the end of the Joins Mini-Cohort:</label>
+          <div class="inline-input-row">
+            <input type="text" id="input-access-code" placeholder="Enter code..." autocomplete="off" />
+            <button type="button" id="btn-verify-access" class="btn-primary">Verify &amp; Start</button>
+          </div>
+          <p id="gate-error-msg" class="error-banner hidden"></p>
+        </div>
+
+        <div class="gate-footer-actions">
+          <button type="button" id="btn-no-code" class="btn-secondary">
+            I do not have a code
+          </button>
+          <span id="demo-gate-hint" class="demo-hint hidden"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 1: DEFINITIONS & VISUAL CAPSTONE VIEW -->
+    <section id="view-definitions" class="panel-card hidden">
+      <div class="panel-header-strip">
+        <h2 id="def-header-title">Stage 01: Foundational Join Definitions</h2>
+        <div class="def-meters">
+          <span id="def-progress-badge" class="badge-olive">Correct: 0 / 8</span>
+          <span id="def-strike-badge" class="badge-custard">Misses: 0 / 3 Allowed</span>
+        </div>
+      </div>
+      <div class="panel-body">
+        <p class="instruction-note">
+          Answer at least <strong>8 foundational questions</strong> without missing 4. Answers are not revealed during this check so you can verify your true baseline readiness.
+        </p>
+        <div id="definition-question-container"></div>
+      </div>
+    </section>
+
+    <!-- STAGES 2, 3, 4: PERSISTENT VERTICAL WALKTHROUGH WORKSPACE -->
+    <section id="view-walkthrough" class="hidden">
+      <div class="walkthrough-meta-bar">
+        <div>
+          <span id="wt-phase-label" class="phase-kicker">STAGE 02 &bull; GUIDED WALKTHROUGH</span>
+          <h3 id="wt-counter-label" class="wt-counter">Question 1 of 3</h3>
+        </div>
+        <div class="wt-actions">
+          <button type="button" id="btn-trigger-hint" class="btn-custard hidden">
+            Walk Me Through This (Hint)
+          </button>
+        </div>
+      </div>
+
+      <!-- Persistent Vertical Feed: Question Stem + Appended Steps Stay Visible -->
+      <div id="walkthrough-stream" class="walkthrough-stream"></div>
+
+      <!-- Bottom Navigation Bar -->
+      <div id="walkthrough-next-bar" class="next-action-bar hidden">
+        <span id="next-bar-summary" class="next-summary">Step complete. Review your breakdown above before continuing.</span>
+        <button type="button" id="btn-next-question" class="btn-primary">
+          Continue to Next Question &rarr;
+        </button>
+      </div>
+    </section>
+
+    <!-- STAGE 5: COMPLETION & OPTIONAL SURVEY / MS FORM -->
+    <section id="view-completion" class="panel-card hidden">
+      <div class="panel-header-strip">
+        <h2>Walkthrough Complete</h2>
+        <span class="badge-olive">Mastery Achieved</span>
+      </div>
+      <div class="panel-body" id="completion-content"></div>
+    </section>
+
+  </main>
+
+  <!-- SLIDE-OVER DECISION ROADMAP DRAWER -->
+  <aside id="roadmap-drawer" class="drawer-panel hidden" aria-label="Join Decision Roadmap">
+    <div class="drawer-header">
+      <div>
+        <span class="drawer-kicker">REFERENCE TOOL</span>
+        <h3>MySQL Join Decision Roadmap</h3>
+      </div>
+      <button type="button" id="btn-close-roadmap" class="btn-icon-close" aria-label="Close Roadmap">&times;</button>
+    </div>
+    <div class="drawer-body">
+      <p class="drawer-intro">When you get stuck on a join question, walk yourself through these three questions in order:</p>
+      <table class="roadmap-table">
+        <thead>
+          <tr>
+            <th>Ask Yourself...</th>
+            <th>Your Decision</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>1.</strong> Do I need to see <em>matching records only</em>, or do I need to see <em>ALL records</em> from a specific table?</td>
+            <td>
+              <ul>
+                <li><strong>Matching only</strong> &rarr; <code>INNER JOIN</code></li>
+                <li><strong>All from a specific table</strong> &rarr; Move to Step 2</li>
+              </ul>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>2.</strong> Which table do I want to see <strong>ALL</strong> of, regardless of a match in the other?</td>
+            <td>Identify your <strong>target table</strong> in the relationship.</td>
+          </tr>
+          <tr>
+            <td><strong>3.</strong> Is that target table written on the <strong>left</strong> or the <strong>right</strong> side of your <code>JOIN</code> clause?</td>
+            <td>
+              <ul>
+                <li><strong>Left side</strong> &rarr; <code>LEFT JOIN</code></li>
+                <li><strong>Right side</strong> &rarr; <code>RIGHT JOIN</code></li>
+              </ul>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="drawer-tip-box">
+        <strong>Remember:</strong> Column order in the <code>SELECT</code> clause controls how columns display left-to-right, <em>not</em> which table is the Left or Right table. Always check the <code>FROM TableA JOIN TableB</code> clause!
+      </div>
+    </div>
+  </aside>
+
+  <!-- MODAL OVERLAY -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 id="modal-title">Notice</h3>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+      <div id="modal-footer" class="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS -->
+  <script src="config.js"></script>
+  <script src="data-definitions.js"></script>
+  <script src="data-walkthrough.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
