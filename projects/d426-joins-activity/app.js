@@ -21,6 +21,8 @@
     phaseIndex: 0,
     masteryQuestions: [],
     masteryScore: 0,
+    masteryMisses: 0,
+    masteryLog: [],
     activeQuestion: null,
     hintUsedOnCurrent: false
   };
@@ -663,7 +665,7 @@
     card.querySelector(".step-content").appendChild(fb);
   }
 
-  // --- GUIDED TYPE A: INNER JOIN (Now includes Step 2: Which Join Type?) ---
+  // --- GUIDED TYPE A: INNER JOIN ---
   function appendInnerStep1(q) {
     const card = appendStreamCard(
       "STEP 1 • ROADMAP CHECK: MATCHING VS. ALL",
@@ -734,7 +736,7 @@
     });
   }
 
-  // --- GUIDED TYPE B: OUTER (LEFT / RIGHT) JOIN (Split Position Check & Final Selection!) ---
+  // --- GUIDED TYPE B: OUTER (LEFT / RIGHT) JOIN ---
   function appendOuterStep1(q) {
     const card = appendStreamCard(
       "STEP 1 • ROADMAP CHECK: MATCHING VS. ALL",
@@ -1127,7 +1129,6 @@
           card.querySelector(".step-content").appendChild(fb);
           showNextBar();
         } else {
-          // Socratic Breakdown: Do NOT give away the answer; coach them to retry or launch guided mode
           btn.classList.add("selected-wrong");
           btn.disabled = true;
           const specificHint =
@@ -1170,11 +1171,13 @@
   }
 
   // =========================================================================
-  // STAGE 05: SOLO MASTERY (5 QUESTIONS, NEED 3/5 TO PASS)
+  // STAGE 05: SOLO MASTERY (10-QUESTION BANK, RANDOMIZED OPTIONS, 3-MISS STOP)
   // =========================================================================
   function startMasteryStage() {
     state.phaseIndex = 0;
     state.masteryScore = 0;
+    state.masteryMisses = 0;
+    state.masteryLog = [];
     state.masteryQuestions = shuffle(WALKTHROUGH_DATA.mastery);
     dom.hintBtn.classList.add("hidden");
     setStageView("mastery");
@@ -1186,8 +1189,9 @@
     const q = list[state.phaseIndex];
     state.activeQuestion = q;
 
+    const maxAllowedMisses = APP_CONFIG.masteryMaxStrikes - 1;
     dom.wtPhaseLabel.textContent = "STAGE 05 • SOLO MASTERY CHECK";
-    dom.wtCounterLabel.textContent = `Question ${state.phaseIndex + 1} of ${list.length} (Score: ${state.masteryScore}/${state.phaseIndex})`;
+    dom.wtCounterLabel.textContent = `Question ${state.phaseIndex + 1} of ${list.length} (Score: ${state.masteryScore}/${state.phaseIndex} | Misses: ${state.masteryMisses}/${maxAllowedMisses} Allowed)`;
     dom.statusPill.textContent = `Phase 5: Mastery (${state.phaseIndex + 1}/${list.length})`;
     updateInnerProgressBar(state.phaseIndex, list.length);
 
@@ -1202,7 +1206,10 @@
   }
 
   function renderMasteryMcqCard(q) {
-    const optionsHtml = q.options
+    const correctSql = q.options[q.correctIndex];
+    const shuffledOptions = shuffle(q.options);
+
+    const optionsHtml = shuffledOptions
       .map((opt, idx) => {
         const letter = String.fromCharCode(65 + idx);
         return `
@@ -1225,8 +1232,9 @@
 
     card.querySelectorAll(".mcq-option-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const picked = parseInt(btn.dataset.idx, 10);
-        const isCorrect = picked === q.correctIndex;
+        const pickedIdx = parseInt(btn.dataset.idx, 10);
+        const pickedSql = shuffledOptions[pickedIdx];
+        const isCorrect = pickedSql === correctSql;
 
         card.querySelectorAll(".mcq-option-btn").forEach((b) => (b.disabled = true));
 
@@ -1235,19 +1243,85 @@
           state.masteryScore++;
         } else {
           btn.classList.add("selected-wrong");
-          const correctBtn = card.querySelector(`.mcq-option-btn[data-idx="${q.correctIndex}"]`);
+          state.masteryMisses++;
+          const correctBtnIdx = shuffledOptions.indexOf(correctSql);
+          const correctBtn = card.querySelector(`.mcq-option-btn[data-idx="${correctBtnIdx}"]`);
           if (correctBtn) correctBtn.classList.add("selected-correct");
         }
+
+        state.masteryLog.push({
+          stem: q.stem,
+          isCorrect: isCorrect,
+          userAnswer: pickedSql,
+          correctAnswer: correctSql,
+          explanation: q.explanation
+        });
 
         const fb = document.createElement("div");
         fb.className = isCorrect ? "coach-callout" : "nudge-callout";
         fb.innerHTML = `<strong>${isCorrect ? "Correct!" : "Not quite."}</strong> ${escapeHtml(q.explanation)}`;
         card.querySelector(".step-content").appendChild(fb);
 
-        dom.wtCounterLabel.textContent = `Question ${state.phaseIndex + 1} of ${state.masteryQuestions.length} (Score: ${state.masteryScore}/${state.phaseIndex + 1})`;
+        const maxAllowedMisses = APP_CONFIG.masteryMaxStrikes - 1;
+        dom.wtCounterLabel.textContent = `Question ${state.phaseIndex + 1} of ${state.masteryQuestions.length} (Score: ${state.masteryScore}/${state.phaseIndex + 1} | Misses: ${state.masteryMisses}/${maxAllowedMisses} Allowed)`;
+
+        if (state.masteryMisses >= APP_CONFIG.masteryMaxStrikes) {
+          showMasteryStrikeoutModal();
+          return;
+        }
+
         showNextBar();
       });
     });
+  }
+
+  function buildMissedQuestionsHtml() {
+    const missed = state.masteryLog.filter((item) => !item.isCorrect);
+    if (missed.length === 0) {
+      return `<div class="coach-callout"><strong>Perfect Accuracy!</strong> You did not miss any questions in the Mastery check.</div>`;
+    }
+
+    return missed
+      .map(
+        (item, i) => `
+          <div class="rationale-card" style="margin-top:0.75rem;">
+            <h4>Missed Question ${i + 1}</h4>
+            <p style="color:var(--midnight-violet); font-weight:600; margin-bottom:0.4rem;">${escapeHtml(item.stem)}</p>
+            <p style="margin-bottom:0.35rem;"><strong>Correct Answer:</strong> <code>${escapeHtml(item.correctAnswer)}</code></p>
+            <p><strong>Why:</strong> ${escapeHtml(item.explanation)}</p>
+          </div>
+        `
+      )
+      .join("");
+  }
+
+  function showMasteryStrikeoutModal() {
+    const answeredCount = state.masteryLog.length;
+    const accuracy = Math.round((state.masteryScore / answeredCount) * 100);
+
+    openModal(
+      "Mastery Check Paused (3 Misses)",
+      `
+        <p style="margin-bottom:0.75rem;">
+          You have missed <strong>${APP_CONFIG.masteryMaxStrikes} questions</strong> (Current Accuracy: <strong>${accuracy}%</strong>). Please review the questions you missed below, go back over your Decision Roadmap, and restart the Mastery check.
+        </p>
+        <div style="max-height:280px; overflow-y:auto; padding-right:0.25rem;">
+          ${buildMissedQuestionsHtml()}
+        </div>
+      `,
+      [
+        {
+          label: "Review Decision Roadmap",
+          className: "btn-secondary",
+          onClick: () => startRoadmapIntroStage()
+        },
+        {
+          label: "Restart Mastery Check",
+          className: "btn-primary",
+          onClick: () => startMasteryStage()
+        }
+      ]
+    );
   }
 
   function showNextBar() {
@@ -1277,7 +1351,7 @@
       } else {
         openModal(
           "Practice Complete: Ready for Mastery!",
-          `<p>You are ready for <strong>Stage 05: Solo Mastery (5 Questions)</strong>. Answer at least <strong>${APP_CONFIG.masteryPassTarget} out of 5</strong> correctly on your own to complete the walkthrough.</p>`,
+          `<p>You are ready for <strong>Stage 05: Solo Mastery (10 Questions)</strong>. Complete the set without missing <strong>${APP_CONFIG.masteryMaxStrikes} questions</strong> to finish the walkthrough.</p>`,
           [{ label: "Start Mastery Check", className: "btn-primary", onClick: () => startMasteryStage() }]
         );
       }
@@ -1286,51 +1360,41 @@
       if (state.phaseIndex < state.masteryQuestions.length) {
         loadMasteryQuestion();
       } else {
-        evaluateMasteryCompletion();
+        renderCompletionStage();
       }
     }
   }
 
-  function evaluateMasteryCompletion() {
-    if (state.masteryScore >= APP_CONFIG.masteryPassTarget) {
-      renderCompletionStage();
-    } else {
-      openModal(
-        "Mastery Threshold Not Yet Met",
-        `
-          <p style="margin-bottom:0.85rem;">
-            You scored <strong>${state.masteryScore} out of ${state.masteryQuestions.length}</strong>. To complete this walkthrough, you need at least <strong>${APP_CONFIG.masteryPassTarget} out of ${state.masteryQuestions.length}</strong>.
-          </p>
-          <p>Take a quick look at your Decision Roadmap and try a freshly shuffled Mastery set!</p>
-        `,
-        [
-          {
-            label: "Retry Mastery Check",
-            className: "btn-primary",
-            onClick: () => startMasteryStage()
-          }
-        ]
-      );
-    }
-  }
-
   // =========================================================================
-  // COMPLETION & BUILT-IN PORTFOLIO SURVEY
+  // COMPLETION: ACCURACY REPORT, RESTART BUTTON & BUILT-IN PORTFOLIO SURVEY
   // =========================================================================
   function renderCompletionStage() {
+    const total = state.masteryQuestions.length;
+    const accuracy = Math.round((state.masteryScore / total) * 100);
+
     dom.toggleRoadmapBtn.classList.remove("hidden");
-    dom.statusPill.textContent = `Completed • Mastery ${state.masteryScore}/5`;
+    dom.statusPill.textContent = `Completed • Mastery ${accuracy}%`;
     setStageView("completion");
 
     dom.completionContent.innerHTML = `
       <p class="lead-text" style="color:var(--midnight-violet); font-weight:600;">
-        Congratulations, ${escapeHtml(state.studentName)}! You completed <em>${escapeHtml(APP_CONFIG.cohortTitle)}</em> with a Mastery score of <strong>${state.masteryScore} / 5</strong>.
+        Congratulations, ${escapeHtml(state.studentName)}! You completed <em>${escapeHtml(APP_CONFIG.cohortTitle)}</em>.
       </p>
-      <div class="coach-callout">
-        <strong>Your Key Takeaway:</strong> Always read the prompt before looking at the SQL options. Ask: <em>Matching only, or ALL of one table?</em> &rarr; <em>Which table?</em> &rarr; <em>Is it on the Left or Right of JOIN?</em>
+
+      <div style="border:1px solid var(--border-hairline); padding:1.25rem; background-color:var(--bg-porcelain); margin-bottom:1.5rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.75rem;">
+          <h3 style="font-size:1.05rem;">Mastery Accuracy Report</h3>
+          <span class="badge-olive">Accuracy: ${accuracy}% (${state.masteryScore} / ${total} Correct)</span>
+        </div>
+        ${buildMissedQuestionsHtml()}
       </div>
 
-      <form id="portfolio-survey-form" style="margin-top:1.5rem; border-top:1px solid var(--border-hairline); padding-top:1.5rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; padding-bottom:1.5rem; border-bottom:1px solid var(--border-hairline);">
+        <span style="font-size:0.9rem; color:var(--text-muted);">Want another round of practice from the beginning?</span>
+        <button type="button" id="btn-restart-walkthrough" class="btn-secondary">Restart Walkthrough</button>
+      </div>
+
+      <form id="portfolio-survey-form" style="margin-top:1.5rem;">
         <h3 style="font-size:1.05rem; margin-bottom:0.5rem;">Optional Completion &amp; Recap Request (Demo Survey)</h3>
         <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1.25rem;">
           In the live deployment, submitting this optional form sends completion proof to your Course Instructor (if needed for a study plan), emails you a copy of the 3-Step Join Decision Roadmap, and provides a permanent bookmark link.
@@ -1357,6 +1421,10 @@
       </form>
       <div id="survey-confirmation" class="coach-callout hidden" style="margin-top:1.25rem;"></div>
     `;
+
+    document.getElementById("btn-restart-walkthrough").addEventListener("click", () => {
+      startDefinitionsStage();
+    });
 
     const form = document.getElementById("portfolio-survey-form");
     form.addEventListener("submit", (e) => {

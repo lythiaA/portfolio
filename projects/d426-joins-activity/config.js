@@ -25,5 +25,5 @@ const APP_CONFIG = {
   definitionPassTarget: 8,   // Must answer 8 definition questions correctly
   definitionMaxStrikes: 4,   // Resets on 4th miss
   capstonePenaltyCount: 2,   // Extra definition questions served if Visual Capstone is missed
-  masteryPassTarget: 3       // Must score at least 3/5 on final Mastery phase
+  masteryMaxStrikes: 3       // Stops Mastery check on 3rd miss and prompts restart
 };

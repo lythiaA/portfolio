@@ -1,5 +1,5 @@
 // data-walkthrough.js
-// Stages 03 (Guided with Visual Tables), 04 (Practice with Socratic Feedback), and 05 (Mastery)
+// Stages 03 (Guided with Visual Tables), 04 (Practice with Socratic Feedback), and 05 (10-Question Mastery)
 
 const WALKTHROUGH_DATA = {
   // =========================================================================
@@ -312,7 +312,7 @@ const WALKTHROUGH_DATA = {
   ],
 
   // =========================================================================
-  // STAGE 05: 5 SOLO MASTERY QUESTIONS (Need at least 3/5 to pass)
+  // STAGE 05: 10-QUESTION SOLO MASTERY BANK (Randomized Options, 3-Miss Stop)
   // =========================================================================
   mastery: [
     {
@@ -326,7 +326,7 @@ const WALKTHROUGH_DATA = {
         "SELECT * FROM Airline INNER JOIN Flight ON Airline.AirlineID = Flight.AirlineID;"
       ],
       correctIndex: 2,
-      explanation: "We want ALL Airline rows. In Option C, Airline is on the left side of LEFT JOIN, which preserves every airline."
+      explanation: "We want ALL Airline rows. Placing Airline on the left side of LEFT JOIN preserves every airline, even those without scheduled flights."
     },
     {
       id: "m-2",
@@ -339,7 +339,7 @@ const WALKTHROUGH_DATA = {
         "SELECT * FROM Invoice FULL JOIN Payment ON Invoice.InvoiceID = Payment.InvoiceID;"
       ],
       correctIndex: 0,
-      explanation: "Returning ONLY invoices with a recorded payment requires matching records from both tables, which is an INNER JOIN (Option A)."
+      explanation: "Returning ONLY invoices with a recorded payment requires matching records from both tables, which is an INNER JOIN."
     },
     {
       id: "m-3",
@@ -352,7 +352,7 @@ const WALKTHROUGH_DATA = {
         "SELECT * FROM Enrollment INNER JOIN Student ON Enrollment.StudentID = Student.StudentID;"
       ],
       correctIndex: 2,
-      explanation: "We need ALL rows from Student. In Option C (Enrollment RIGHT JOIN Student), Student is on the right side of RIGHT JOIN."
+      explanation: "We need ALL rows from Student. In Enrollment RIGHT JOIN Student, Student is on the right side of RIGHT JOIN."
     },
     {
       id: "m-4",
@@ -365,7 +365,7 @@ const WALKTHROUGH_DATA = {
         "SELECT * FROM Property FULL JOIN Agent ON Property.AgentID = Agent.AgentID;"
       ],
       correctIndex: 2,
-      explanation: "We want ALL Property rows. Option C places Property on the left side of LEFT JOIN."
+      explanation: "We want ALL Property rows. Property LEFT JOIN Agent places Property on the left side of LEFT JOIN."
     },
     {
       id: "m-5",
@@ -378,7 +378,72 @@ const WALKTHROUGH_DATA = {
         "SELECT * FROM Course C1 FULL JOIN Course C2 ON C1.PrereqID = C2.CourseID;"
       ],
       correctIndex: 2,
-      explanation: "Option C uses LEFT JOIN (a MySQL-supported outer join) and joins Course to itself using aliases C1 and C2. FULL JOIN in Option D is not supported in MySQL."
+      explanation: "Course C1 LEFT JOIN Course C2 uses a MySQL-supported outer join (LEFT JOIN) and joins Course to itself using aliases C1 and C2. FULL JOIN is not supported in MySQL."
+    },
+    {
+      id: "m-6",
+      showRoadmap: true,
+      stem: "Which SQL statement performs a join between Review and Restaurant to include all restaurants, regardless of whether they have received any reviews?",
+      options: [
+        "SELECT * FROM Review LEFT JOIN Restaurant ON Review.RestID = Restaurant.RestID;",
+        "SELECT * FROM Review RIGHT JOIN Restaurant ON Review.RestID = Restaurant.RestID;",
+        "SELECT * FROM Restaurant RIGHT JOIN Review ON Restaurant.RestID = Review.RestID;",
+        "SELECT * FROM Review INNER JOIN Restaurant ON Review.RestID = Restaurant.RestID;"
+      ],
+      correctIndex: 1,
+      explanation: "We want ALL Restaurant rows. In Review RIGHT JOIN Restaurant, Restaurant is on the right side of RIGHT JOIN."
+    },
+    {
+      id: "m-7",
+      showRoadmap: true,
+      stem: "Which SQL statement performs a join between Member and Workout to list all members, even if they have not logged a workout yet?",
+      options: [
+        "SELECT * FROM Member LEFT JOIN Workout ON Member.MemberID = Workout.MemberID;",
+        "SELECT * FROM Member RIGHT JOIN Workout ON Member.MemberID = Workout.MemberID;",
+        "SELECT * FROM Workout LEFT JOIN Member ON Workout.MemberID = Member.MemberID;",
+        "SELECT * FROM Member INNER JOIN Workout ON Member.MemberID = Workout.MemberID;"
+      ],
+      correctIndex: 0,
+      explanation: "We want ALL Member rows. Member LEFT JOIN Workout keeps every member from the left table and attaches matching workouts."
+    },
+    {
+      id: "m-8",
+      showRoadmap: true,
+      stem: "Which SQL statement performs a join between Ticket and Event to return only tickets that are linked to a valid scheduled event?",
+      options: [
+        "SELECT * FROM Ticket LEFT JOIN Event ON Ticket.EventID = Event.EventID;",
+        "SELECT * FROM Ticket RIGHT JOIN Event ON Ticket.EventID = Event.EventID;",
+        "SELECT * FROM Ticket FULL JOIN Event ON Ticket.EventID = Event.EventID;",
+        "SELECT * FROM Ticket INNER JOIN Event ON Ticket.EventID = Event.EventID;"
+      ],
+      correctIndex: 3,
+      explanation: "Returning ONLY tickets linked to a valid event requires matching records in both tables, which is an INNER JOIN."
+    },
+    {
+      id: "m-9",
+      showRoadmap: true,
+      stem: "Which SQL statement performs a join between Shipment and Warehouse to include all warehouses, even if no shipments have left a warehouse yet?",
+      options: [
+        "SELECT * FROM Shipment LEFT JOIN Warehouse ON Shipment.WarehouseID = Warehouse.WarehouseID;",
+        "SELECT * FROM Warehouse RIGHT JOIN Shipment ON Warehouse.WarehouseID = Shipment.WarehouseID;",
+        "SELECT * FROM Shipment RIGHT JOIN Warehouse ON Shipment.WarehouseID = Warehouse.WarehouseID;",
+        "SELECT * FROM Shipment INNER JOIN Warehouse ON Shipment.WarehouseID = Warehouse.WarehouseID;"
+      ],
+      correctIndex: 2,
+      explanation: "We want ALL Warehouse rows. Shipment RIGHT JOIN Warehouse places Warehouse on the right side of RIGHT JOIN."
+    },
+    {
+      id: "m-10",
+      showRoadmap: false,
+      stem: "Which SQL statement performs an outer self-join on the Account table to list all accounts and the account that referred them?",
+      options: [
+        "SELECT * FROM Account A1 INNER JOIN Account A2 ON A1.ReferrerID = A2.AccountID;",
+        "SELECT * FROM Account A1 RIGHT JOIN Account A2 ON A1.ReferrerID = A2.AccountID;",
+        "SELECT * FROM Account A1 RIGHT JOIN Billing B ON A1.AccountID = B.AccountID;",
+        "SELECT * FROM Account A1 CROSS JOIN Account A2;"
+      ],
+      correctIndex: 1,
+      explanation: "Account A1 RIGHT JOIN Account A2 uses a valid MySQL outer join (RIGHT JOIN) and joins the Account table to itself using aliases A1 and A2."
     }
   ]
 };
