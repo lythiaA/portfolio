@@ -4,7 +4,7 @@ window.PORTFOLIO_PROJECTS = window.PORTFOLIO_PROJECTS || {};
 window.PORTFOLIO_PROJECTS["mysql-joins-cohort"] = {
     id: "mysql-joins-cohort",
     badge: "Custom EdTech Web App • Live & Async Cohort",
-    status: "In Final QA • Architecture Preview",
+    status: "Live Demo • In Final QA",
     title: "Hybrid SQL Joins Cohort and Diagnostic Lab",
     subtitle: "A custom-engineered HTML/JS cohort learning application I designed that blends diagnostic readiness quizzes, guided syntax walkthroughs, and formative practice labs for both live and self-paced instruction.",
     roles: ["facilitation", "lxd-data", "solutions"],
@@ -67,22 +67,23 @@ window.PORTFOLIO_PROJECTS["mysql-joins-cohort"] = {
         }
     ],
 
-    demoTitle: "Inspect the 4-Stage Cohort & Assessment Architecture",
-    demoIntro: "This cohort application is currently in final QA prior to public launch. Review the four sequential stages below to see how learners move from hybrid verification and diagnostic readiness into scaffolded labs and unassisted mastery.",
+    demoTitle: "Test the Live SQL Joins Cohort Application",
+    demoIntro: "This cohort web application is currently in final QA. Review the four sequential stages below, then test the live interactive build directly in the embedded workspace or open it full-screen in a new tab.",
 
     renderInteractive: function() {
         return `
         <div class="surface-sandstone rounded p-6 md:p-8">
             <div class="flex flex-wrap items-center justify-between gap-4 pb-6 mb-6 border-b border-[#E5E7EB]">
                 <div>
-                    <span class="font-mono-tag text-xs px-2.5 py-1 rounded bg-[#0F172A] text-[#FAF8F5] inline-block mb-2">In Final QA • Smart Link Placeholder Active</span>
+                    <span class="font-mono-tag text-xs px-2.5 py-1 rounded bg-[#0F172A] text-[#FAF8F5] inline-block mb-2">Live Preview • In Final QA</span>
                     <h3 class="font-display text-xl font-bold text-[#111827]">4-Stage Instructional & Assessment Flow</h3>
                 </div>
-                <a href="#coming-soon" onclick="alert('This cohort web application is currently in final QA! As soon as you publish your final link, just replace #coming-soon in projects/mysql-joins-cohort.js.'); return false;" class="btn-outline px-4 py-2 rounded text-xs font-semibold">
-                    Launch Cohort Application (In Final QA) ↗
+                <a href="projects/d426-joins-activity/index.html" target="_blank" rel="noopener" class="btn-primary px-4 py-2 rounded text-xs font-semibold">
+                    Open Activity Full-Screen in New Tab ↗
                 </a>
             </div>
-            <div class="grid md:grid-cols-4 gap-4 text-xs">
+
+            <div class="grid md:grid-cols-4 gap-4 text-xs mb-6">
                 <div class="p-5 rounded bg-white border border-[#E5E7EB]">
                     <span class="font-mono-tag text-[10px] text-slate-500 block mb-1">Stage 01 / Pre-Work & Access</span>
                     <p class="font-display font-bold text-sm text-[#111827] mb-2">Hybrid Cohort Verification</p>
@@ -103,6 +104,10 @@ window.PORTFOLIO_PROJECTS["mysql-joins-cohort"] = {
                     <p class="font-display font-bold text-sm text-[#111827] mb-2">5 Unassisted Challenges</p>
                     <p class="text-[#4B5563] leading-relaxed">Evaluates independent query building without roadmap prompts, supported by a persistent scrollable feedback panel and completion logging.</p>
                 </div>
+            </div>
+
+            <div class="w-full h-[720px] rounded overflow-hidden border border-[#E5E7EB] bg-white shadow-sm">
+                <iframe src="projects/d426-joins-activity/index.html" title="Hybrid SQL Joins Cohort and Diagnostic Lab" class="w-full h-full border-0"></iframe>
             </div>
         </div>`;
     },
